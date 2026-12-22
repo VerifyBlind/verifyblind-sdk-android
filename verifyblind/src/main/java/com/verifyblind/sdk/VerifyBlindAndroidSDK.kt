@@ -26,7 +26,11 @@ import java.security.KeyPair
  * ## Kullanım
  * ```kotlin
  * val sdk = VerifyBlindAndroidSDK(
- *     VerifyBlindConfig(partnerBackendUrl = "https://partner.example.com/api/auth/generate")
+ *     VerifyBlindConfig(
+ *         partnerBackendUrl = "https://partner.example.com",
+ *         generateEndpoint = "api/auth/generate",
+ *         verifyblindAppLinkBase = "https://app.verifyblind.com/request"
+ *     )
  * )
  *
  * viewModelScope.launch {
@@ -35,6 +39,7 @@ import java.security.KeyPair
  *
  *     // Deep link açıldı, kullanıcı VerifyBlind app'ı onayladıktan sonra:
  *     val data = sdk.checkVerificationResult(result.nonce)
+ *     // data["token"] → sunucunuza gönderin, imzayı orada doğrulayın
  * }
  * ```
  */

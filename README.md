@@ -92,7 +92,8 @@ https://verifyblind.com/ai-integration.md (desen A, 4. adım).
 `checkVerificationResult`, sonuç hazır değilken `null` döner; birkaç saniye arayla tekrar çağırın. Kullanıcı
 işlemi iptal ettiyse `USER_CANCELLED` koduyla `VerifyBlindException` fırlatır; iptal nedeni
 `cancelReason` alanındadır (`no_card_registered`, `user_declined`, `fingerprint_failed`, `session_expired`,
-`user_cancelled`). Nonce 15 dakika geçerlidir.
+`user_cancelled`). Nonce 15 dakika geçerlidir. Hazır sonuç sunucuda 5 dakika durur ve bir kez okunur; aynı nonce
+ile ikinci kez alınamaz.
 
 ### Doğrulamadan sonra uygulamanıza dönüş (app-to-app)
 
@@ -188,9 +189,8 @@ doğrulamalarda `validations.is_test: true` döner ve kodlar `TEST_` önekiyle g
 
 - **API anahtarı asla mobil uygulamada olmamalıdır.** Anahtar yalnızca backend'inizdeki aracı endpoint'te kullanılır.
 - Sonuç, cihazda üretilen geçici anahtarla şifreli gelir ve yalnızca aynı `VerifyBlindAndroidSDK` örneği çözebilir.
-- SDK, çözülmüş sonucu uygulamanıza verir; enclave imzasını ve kanıtını ayrıca döndürmez. Sonucun
-  sunucunuzda imzasıyla doğrulanması gereken senaryolarda web entegrasyonunu kullanın
-  (bkz. [Geliştirici Dokümantasyonu](https://verifyblind.com/developers)).
+- Telefondaki çözülmüş sonuca tek başına güvenmeyin. Enclave imzası `result["token"]` içindedir; bunu
+  sunucunuza gönderip orada doğrulayın (bkz. [Geliştirici Dokümantasyonu](https://verifyblind.com/developers)).
 - `skipSecurityChecks=true` yalnızca geliştirme/test ortamı içindir. Üretimde kullanmayınız.
 
 ## Sürüm Geçmişi
@@ -288,7 +288,8 @@ https://verifyblind.com/ai-integration.md (pattern A, step 4).
 `checkVerificationResult` returns `null` while the result is not ready; call it again every few seconds.
 If the user cancelled, it throws a `VerifyBlindException` with code `USER_CANCELLED`; the reason is in
 `cancelReason` (`no_card_registered`, `user_declined`, `fingerprint_failed`, `session_expired`,
-`user_cancelled`). The nonce is valid for 15 minutes.
+`user_cancelled`). The nonce is valid for 15 minutes. A ready result is kept for 5 minutes and can be read once; you
+cannot fetch it again with the same nonce.
 
 ### Returning to your app after verification (app-to-app)
 
@@ -386,9 +387,8 @@ number. Verifications made with a demo card return `validations.is_test: true`, 
 - **The API key must never be in the mobile app.** It is used only in the proxy endpoint on your backend.
 - The result arrives encrypted with the temporary key generated on the device, and only the same
   `VerifyBlindAndroidSDK` instance can decrypt it.
-- The SDK gives your app the decrypted result; it does not also return the enclave signature and proof.
-  Where your server must verify the result by its signature, use the web integration
-  (see the [Developer Documentation](https://verifyblind.com/developers)).
+- Do not trust the decrypted result on the phone alone. The enclave signature is in `result["token"]`; send it
+  to your server and verify it there (see the [Developer Documentation](https://verifyblind.com/developers)).
 - `skipSecurityChecks=true` is for development/testing only. Do not use it in production.
 
 ### Version History
